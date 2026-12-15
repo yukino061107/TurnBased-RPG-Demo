@@ -4,7 +4,7 @@
 
 基于 Visual Studio 2026、EnhancedInput、UMG 与 Software Lumen 构建，面向 Windows x64 平台完成 Shipping 独立打包（约 860 MB）。打包阶段通过 MapsToCook、DirectoriesToAlwaysCook 与 Build.cs 白名单 RuntimeDependencies，解决了 C++ 动态加载资产与外部 UI 图标的随包部署问题。
 
-- 演示视频：[链接]
+- 演示视频：[点击观看 B 站实机演示](https://www.bilibili.com/video/BV1C3UuziE5i/)
 - Windows 独立包：因第三方模型遵循「禁止二次配布」协议暂不公开提供下载，如需试玩体验可私信或邮件获取
 
 ## 一、箱庭探索与秘技
