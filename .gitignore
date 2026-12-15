@@ -1,0 +1,28 @@
+# UE5 生成的二进制与中间文件
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+
+# Visual Studio / IDE 缓存与工程文件
+.vs/
+.idea/
+.vscode/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# 系统与日志临时文件
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+Backup/
+Backup1/
+Day28/
+*.slnx
+UpgradeLog*.htm
