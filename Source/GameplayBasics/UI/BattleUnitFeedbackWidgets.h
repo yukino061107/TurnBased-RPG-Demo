@@ -8,9 +8,9 @@ class UBorder;
 class UProgressBar;
 class UTextBlock;
 
-/**
- * 敌方头顶精致悬浮血条（带白色/淡黄扣血残影条 + Buff 数量角标，贴近崩铁原版怪物血条质感）。
- */
+
+ //敌方头顶精致悬浮血条（带白色/淡黄扣血残影条 + Buff 数量角标，贴近崩铁原版怪物血条质感）。
+
 UCLASS(BlueprintType, Blueprintable)
 class GAMEPLAYBASICS_API UBattleUnitOverheadWidget : public UUserWidget
 {
@@ -39,10 +39,7 @@ protected:
 	bool bInitializedPercent = false;
 };
 
-/**
- * 战斗目标胸口锁定准星（复刻原版崩铁红橙科技双环 + 旋转四向缺口瞄准框 + 呼吸缩放）。
- * 支持主目标（Primary，醒目大红环）与群攻/扩散副目标（Secondary，精致橙环）。
- */
+//战斗目标胸口锁定准星
 UCLASS(BlueprintType, Blueprintable)
 class GAMEPLAYBASICS_API UBattleTargetReticleWidget : public UUserWidget
 {

@@ -692,7 +692,7 @@ bool AGameplayPlayerController::StartMultiEnemyEncounterBattle(const TArray<AExp
 	for (AExploreEnemy* Enemy : EncounterEnemies) {
 		if (!IsValid(Enemy) || !Enemy->CanTriggerEncounter())
 			continue;
-		// 先校验该箱庭怪是否配置了有效参战阵容，避免空阵容怪物误入 ActiveEncounterEnemies 并在胜后被凭空销毁（P1-03）
+		// 先校验该箱庭怪是否配置了有效参战阵容，避免空阵容怪物误入 ActiveEncounterEnemies 并在胜后被凭空销毁
 		const TArray<UBattleUnitDataAsset*> SingleEnemyParty = Enemy->GetEncounterEnemyParty();
 		if (SingleEnemyParty.IsEmpty()) {
 			UE_LOG(LogTemp, Warning, TEXT("[GameplayPlayerController] 跳过无有效参战阵容的箱庭怪物：%s"), *GetNameSafe(Enemy));
@@ -783,7 +783,7 @@ void AGameplayPlayerController::SetExploreCharacterActiveForBattle(bool bShowFor
 
 void AGameplayPlayerController::HandleExploreEnemyTriggeredEncounter(AExploreEnemy* Enemy, AExploreCharacter* PlayerCharacter, bool bIsPlayerAmbush)
 {
-	// 统一交由 StartEncounterBattle 处理（内部会自动重绑 BattleManager，失败时完整回滚开场伤害缓存与怪物遇敌锁，P1-03）
+	// 统一交由 StartEncounterBattle 处理（内部会自动重绑 BattleManager，失败时完整回滚开场伤害缓存与怪物遇敌锁）
 	StartEncounterBattle(Enemy, bIsPlayerAmbush);
 }
 
@@ -809,7 +809,7 @@ void AGameplayPlayerController::ReturnToExploreAfterBattle()
 	ActiveEncounterEnemies.Reset();
 	PendingBattleReturnResult = EBattleResult::None;
 
-	//清理战斗场前同步我方血量比例到 GameInstance（探索 HUD 与下场战斗开局血量完全一致，P2-02）：
+	//清理战斗场前同步我方血量比例到 GameInstance（探索 HUD 与下场战斗开局血量完全一致）：
 	// - 胜利：保留存活队友战后真实血量，阵亡队友按 50% 血量复苏；
 	// - 战败/撤退回安全点（模拟星铁界域定锚）：全队恢复满血 100%。
 	if (UGameplayGameInstance* GI = GetGameplayGameInstance()) {

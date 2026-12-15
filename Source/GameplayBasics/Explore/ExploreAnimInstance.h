@@ -7,11 +7,9 @@
 
 class AExploreCharacter;
 
-/**
- * 箱庭探索角色共用动画实例基类：
- * 为流萤、黄泉、风堇、开拓者等不同骨架的探索动画蓝图（ABP_Explore_*）提供统一的数据采集层，
- * 避免在每份动画蓝图的 EventGraph 中重复连线获取速度、加速度与移动档位。
- */
+
+// 箱庭探索角色共用动画实例基类：
+ 
 UCLASS(BlueprintType, Blueprintable)
 class GAMEPLAYBASICS_API UExploreAnimInstance : public UAnimInstance
 {

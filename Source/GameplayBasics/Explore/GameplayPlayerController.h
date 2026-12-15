@@ -199,7 +199,7 @@ public:
 	UPROPERTY(Transient)
 	TObjectPtr<ACameraActor> BattleDynamicCameraB = nullptr;
 
-	//战斗角色特写专用柔和补光灯（由控制器直接持有，随相机切换更新并随 EndPlay 安全销毁，P2-03）
+	//战斗角色特写专用柔和补光灯（由控制器直接持有，随相机切换更新并随 EndPlay 安全销毁）
 	UPROPERTY(Transient)
 	TObjectPtr<APointLight> BattleCharacterKeyLight = nullptr;
 

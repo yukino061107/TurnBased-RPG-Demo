@@ -97,7 +97,7 @@ void UAllyStatusCardWidget::BuildAllyCardLayout()
 	Border_TurnHighlight->SetBrushColor(FLinearColor::Transparent);
 	Place(Border_TurnHighlight, {8.f, 188.f}, {268.f, 4.f});
 
-	// 第 1 层：右侧大圆形终结技按钮（放在立绘后方，让角色发梢自然压住圆盘左缘，还原星铁层次感）
+	// 第 1 层：右侧大圆形终结技按钮（放在立绘后方，让角色发梢自然压住圆盘左缘）
 	Btn_Ultimate = WidgetTree->ConstructWidget<UButton>();
 	{
 		FButtonStyle BtnStyle = Btn_Ultimate->GetStyle();
@@ -291,7 +291,7 @@ void UAllyStatusCardWidget::RefreshDisplay()
 		}
 	}
 
-	// 终结技图标（用于星铁式圆形液面充能）
+	// 终结技图标（用于圆形液面充能）
 	UTexture2D* UltIcon = nullptr;
 	if (const USkillDataAsset* UltSkill = BoundUnit->GetUltimateSkill())
 		UltIcon = UltSkill->SkillIcon.Get();

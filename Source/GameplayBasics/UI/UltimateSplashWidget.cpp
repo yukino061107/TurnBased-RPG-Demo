@@ -19,7 +19,7 @@ TSharedRef<SWidget> UUltimateSplashWidget::RebuildWidget()
 	UOverlay* RootOverlay = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass(), TEXT("SplashRootOverlay"));
 	WidgetTree->RootWidget = RootOverlay;
 
-	// 1. 全屏立绘层（ScaleToFill 保证 16:9 / 16:10 / 21:9 均铺满全屏且角色绝不拉伸变形）
+	//全屏立绘层（ScaleToFill 保证 16:9 / 16:10 / 21:9 均铺满全屏且角色绝不拉伸变形）
 	UScaleBox* SplashScaleBox = WidgetTree->ConstructWidget<UScaleBox>(UScaleBox::StaticClass(), TEXT("SplashScaleBox"));
 	SplashScaleBox->SetStretch(EStretch::ScaleToFill);
 	SplashScaleBox->SetStretchDirection(EStretchDirection::Both);
@@ -94,7 +94,7 @@ void UUltimateSplashWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
 	Elapsed += InDeltaTime;
 	const float T = FMath::Clamp(Elapsed / FMath::Max(0.1f, Duration), 0.0f, 1.0f);
 
-	// 1. 立绘三段动态缩放：0~16% 爆发急推(1.22 -> 1.04) | 16~72% 电影缓慢漂移(1.04 -> 1.00) | 72~100% 轻扩张淡出(1.00 -> 1.06)
+	//立绘三段动态缩放：0-16% 爆发急推(1.22 -> 1.04) | 16-72% 电影缓慢漂移(1.04 -> 1.00) | 72-100% 轻扩张淡出(1.00 -> 1.06)
 	float ImgScale = 1.0f;
 	if (T < 0.16f) {
 		const float U = 1.0f - FMath::Pow(1.0f - T / 0.16f, 3.0f);
@@ -121,7 +121,7 @@ void UUltimateSplashWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
 		Border_TitleBlock->SetRenderOpacity(SlideEase);
 	}
 
-	// 3. 整体透明度：0~8% 极速亮起，72~100% 柔和闪光淡出，无缝露出背后 3D 二次确认画面
+	// 3. 整体透明度：0-8% 极速亮起，72-100% 柔和闪光淡出，无缝露出背后 3D 二次确认画面
 	float MasterAlpha = 1.0f;
 	if (T < 0.07f) {
 		MasterAlpha = FMath::Clamp(T / 0.07f, 0.0f, 1.0f);
@@ -155,7 +155,7 @@ int32 UUltimateSplashWidget::NativePaint(
 	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush(TEXT("GenericWhiteBox"));
 	const float T = FMath::Clamp(Elapsed / FMath::Max(0.1f, Duration), 0.0f, 1.0f);
 
-	// 1. 电影上下黑边（0~12% 切入，72~100% 收回）
+	// 1. 电影上下黑边（0-12% 切入，72-100% 收回）
 	float BarFactor = 1.0f;
 	if (T < 0.12f) {
 		BarFactor = 1.0f - FMath::Pow(1.0f - T / 0.12f, 2.0f);
@@ -210,7 +210,7 @@ int32 UUltimateSplashWidget::NativePaint(
 			Pts, ESlateDrawEffect::None, LineCol, true, Line.Thickness);
 	}
 
-	// 3. 入场瞬间（0~0.16s）白金高光闪屏爆发 + 退场瞬间（0.70~0.88s）柔和柔光闪切
+	// 3. 入场瞬间（0-0.16s）白金高光闪屏爆发 + 退场瞬间（0.70-0.88s）柔和柔光闪切
 	float FlashAlpha = 0.0f;
 	if (T < 0.18f) {
 		FlashAlpha = FMath::Pow(1.0f - T / 0.18f, 2.2f) * 0.68f;

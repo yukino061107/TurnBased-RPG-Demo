@@ -116,7 +116,7 @@ void ABattleUnit::InitializeFromData(UBattleUnitDataAsset* InUnitData, int32 InS
 		if (UnitData->AnimBlueprintClass != nullptr)
 			CharacterMesh->SetAnimInstanceClass(UnitData->AnimBlueprintClass);
 
-		// 战斗内基于蓝图原始缩放对暮光双刀精英怪应用 1.55x，既不覆盖其他单位缩放也不重复叠乘（P2-01）
+		// 战斗内基于蓝图原始缩放对暮光双刀精英怪应用 1.55x，既不覆盖其他单位缩放也不重复叠乘
 		const bool bIsDuskMeleeElite = (Team == EBattleTeam::Enemy)
 			&& UnitData->GetName().Contains(TEXT("Elite_Dusk"), ESearchCase::IgnoreCase);
 		CharacterMesh->SetRelativeScale3D(BaseMeshRelativeScale * (bIsDuskMeleeElite ? 1.55f : 1.0f));
@@ -494,7 +494,6 @@ void ABattleUnit::SetDetailInspectShowcaseActive(bool bEnable)
 		if (IsValid(AnimInst) && UnitData != nullptr)
 		{
 			USkeletalMesh* CurrentMesh = CharacterMesh->GetSkeletalMeshAsset();
-			// 队列中已经在播同一段 V6，查看详情时保持原播放进度。
 			if (bShowTeamIdle && IsValid(TeamIdleMontage) && AnimInst->Montage_IsPlaying(TeamIdleMontage))
 				return;
 			if (UnitData->DetailInspectIdleAnim != nullptr
@@ -679,12 +678,12 @@ void ABattleUnit::BeginDeathDissolve()
 
 	UWorld* World = GetWorld();
 	if (CharacterMesh != nullptr) {
-		// 1. 彻底冻结在倒地末帧，绝对不会因为 AutoBlendOut 重新站起来
+		//彻底冻结在倒地末帧，绝对不会因为 AutoBlendOut 重新站起来
 		CharacterMesh->bPauseAnims = true;
 		PreDeathMeshRelativeLocation = CharacterMesh->GetRelativeLocation();
 		PreDeathMeshRelativeScale = CharacterMesh->GetRelativeScale3D();
 
-		// 2. 叠加一层青蓝灵光描边，强化消散瞬间的崩铁质感
+		//叠加一层青蓝灵光描边，强化消散瞬间的崩铁质感
 		if (CachedAllyOutlineMaterial == nullptr) {
 			CachedAllyOutlineMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/M_BattleOutline_Ally.M_BattleOutline_Ally"));
 		}
@@ -693,7 +692,7 @@ void ABattleUnit::BeginDeathDissolve()
 		}
 	}
 
-	// 3. 在倒地位置生成上升的青金灵光光屑消散粒子控件（0.95 秒后自动回收）
+	//在倒地位置生成上升的青金灵光光屑消散粒子控件（0.95 秒后自动回收）
 	if (IsValid(World) && SceneRoot != nullptr) {
 		if (UWidgetComponent* DissolveComp = NewObject<UWidgetComponent>(this)) {
 			DissolveComp->SetupAttachment(SceneRoot);
@@ -726,7 +725,7 @@ void ABattleUnit::BeginDeathDissolve()
 			);
 		}
 
-		// 4. 启动 0.45 秒倒地消散收缩淡出定时器，结束后彻底隐藏尸体
+		//启动 0.45 秒倒地消散收缩淡出定时器，结束后彻底隐藏尸体
 		DeathDissolveElapsed = 0.0f;
 		World->GetTimerManager().SetTimer(
 			DeathDissolveTimerHandle,
@@ -908,12 +907,12 @@ void ABattleUnit::NotifySkillHitImpact(const UAnimSequenceBase* SourceAnimation)
 	if (!bIsAlive || ActiveActionMontage == nullptr)
 		return;
 
-	// 确认当前活跃技能蒙太奇仍在播放（防止旧动作混出/结束后的残留通知串台，P1-02）
+	// 确认当前活跃技能蒙太奇仍在播放
 	UAnimInstance* AnimInst = (CharacterMesh != nullptr) ? CharacterMesh->GetAnimInstance() : nullptr;
 	if (!IsValid(AnimInst) || !AnimInst->Montage_IsPlaying(ActiveActionMontage))
 		return;
 
-	// 校验通知来源：必须匹配当前活跃 Montage 本身，或是其 SlotAnimTracks 中引用的底层 AnimSequence（P1-02）
+	// 校验通知来源：必须匹配当前活跃 Montage 本身，或是其 SlotAnimTracks 中引用的底层 AnimSequence
 	if (SourceAnimation != nullptr && SourceAnimation != ActiveActionMontage)
 	{
 		if (Cast<UAnimMontage>(SourceAnimation) != nullptr)

@@ -180,9 +180,9 @@ int32 UFireflyDiveZoneWidget::NativePaint(
 	const float Ease = FMath::Pow(CurrentProgress, 1.25f);
 	const float BurstFade = (ImpactBurstAlpha >= 0.0f) ? (1.0f - ImpactBurstAlpha) : 1.0f;
 
-	// =========================================================================
-	// 1. 底层：柔和暗红焦土领域光晕（多层递减软环，彻底告别生硬实心圆边）
-	// =========================================================================
+
+	//底层：柔和暗红焦土领域光晕（多层递减软环，彻底告别生硬实心圆边）
+
 	const int32 SoftWashBands = 8;
 	for (int32 b = 0; b < SoftWashBands; ++b) {
 		const float T = static_cast<float>(b) / static_cast<float>(SoftWashBands - 1);
@@ -197,22 +197,21 @@ int32 UFireflyDiveZoneWidget::NativePaint(
 		DrawFullRing(OutDrawElements, LayerId, AllottedGeometry, Center, BandR, 56, WashColor, BandThickness);
 	}
 
-	// =========================================================================
-	// 2. 中层：先让 UImage（中央蝶翼徽记）正常绘制在暗红光晕之上
-	// =========================================================================
+
+	//中层：先让 UImage（中央蝶翼徽记）正常绘制在暗红光晕之上
+
 	int32 NextLayer = Super::NativePaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId + 2, InWidgetStyle, bParentEnabled);
 
-	// =========================================================================
-	// 3. 外圈底环轨道（原版 00:02 的沉稳暗红双细环）
-	// =========================================================================
+
+	//外圈底环轨道（原版 00:02 的沉稳暗红双细环）
+
 	const FLinearColor DimTrackOuter(0.55f, 0.13f, 0.04f, 0.58f * BurstFade);
 	const FLinearColor DimTrackInner(0.42f, 0.09f, 0.03f, 0.42f * BurstFade);
 	DrawFullRing(OutDrawElements, NextLayer + 1, AllottedGeometry, Center, OuterRingR, 96, DimTrackOuter, 3.5f);
 	DrawFullRing(OutDrawElements, NextLayer + 1, AllottedGeometry, Center, InnerRingR, 96, DimTrackInner, 2.0f);
 
-	// =========================================================================
-	// 4. 外围流动炽焰气流弧带（随时间缓慢环绕旋转，还原视频外圈火焰气浪）
-	// =========================================================================
+    //外围流动炽焰气流弧带（随时间缓慢环绕旋转，还原视频外圈火焰气浪）
+
 	const float SwirlBase = CurrentElapsed * 1.35f;
 	for (int32 s = 0; s < 3; ++s) {
 		const float StartA = SwirlBase + s * (UE_TWO_PI / 3.0f);
@@ -223,9 +222,8 @@ int32 UFireflyDiveZoneWidget::NativePaint(
 		DrawArcPolyline(OutDrawElements, NextLayer + 3, AllottedGeometry, Center, SwirlR, StartA + 0.15f, StartA + SpanA - 0.15f, 24, FLinearColor(2.4f, 1.35f, 0.35f, (0.35f + 0.45f * Ease) * BurstFade), 2.5f);
 	}
 
-	// =========================================================================
+
 	// 5. 核心倒计时进度光弧：从正上方 12 点钟（-PI/2）向左右两侧对称展开直至 6 点钟合拢！
-	// =========================================================================
 	const float TopAngle = -UE_HALF_PI;
 	// 刚升空时自带一小段 12 点钟炽亮引信弧（还原视频 00:02），随后一路对称延展到 PI（闭环）
 	const float HalfSpan = FMath::Lerp(0.16f, UE_PI, CurrentProgress);
@@ -260,7 +258,7 @@ int32 UFireflyDiveZoneWidget::NativePaint(
 	// 同步点亮内细环进度弧
 	DrawArcPolyline(OutDrawElements, NextLayer + 5, AllottedGeometry, Center, InnerRingR, TopAngle - HalfSpan, TopAngle + HalfSpan, ArcSegs * 2, MidFlame * 0.72f, 3.2f);
 
-	// 左右两个推进端头的炽亮火花节点（复刻视频 00:03~00:05 弧线尖端耀眼亮斑）
+	// 左右两个推进端头的炽亮火花节点
 	if (ImpactBurstAlpha < 0.0f) {
 		const FVector2D RightTip = Center + FVector2D(FMath::Cos(TopAngle + HalfSpan), FMath::Sin(TopAngle + HalfSpan)) * OuterRingR;
 		const FVector2D LeftTip = Center + FVector2D(FMath::Cos(TopAngle - HalfSpan), FMath::Sin(TopAngle - HalfSpan)) * OuterRingR;
@@ -269,9 +267,8 @@ int32 UFireflyDiveZoneWidget::NativePaint(
 		DrawGlowDot(OutDrawElements, NextLayer + 7, AllottedGeometry, LeftTip, TipSize, HotCore, OuterAura);
 	}
 
-	// =========================================================================
-	// 6. 下落砸地瞬间：向外高速扩散的金焰冲击波环（复刻视频 00:06 -> 00:07）
-	// =========================================================================
+	
+	//下落砸地瞬间：向外高速扩散的金焰冲击波环（复刻视频 00:06 -> 00:07）
 	if (ImpactBurstAlpha >= 0.0f) {
 		const float WaveR = FMath::Lerp(HalfMin * 0.15f, HalfMin * 0.98f, FMath::Pow(ImpactBurstAlpha, 0.55f));
 		const float WaveFade = 1.0f - ImpactBurstAlpha;
@@ -350,12 +347,12 @@ int32 UExploreHitVFXWidget::NativePaint(
 	const FVector2D Center = Size * 0.5f;
 	const float MaxR = FMath::Min(Size.X, Size.Y) * 0.5f;
 
-	// 1. 高速扩张的炽橙/金白冲击波环
+	//高速扩张的炽橙/金白冲击波环
 	const float RingR = FMath::Lerp(MaxR * 0.14f, MaxR * 0.92f, FMath::Pow(T, 0.52f));
 	DrawFullRing(OutDrawElements, LayerId,     AllottedGeometry, Center, RingR, 40, FLinearColor(1.0f, 0.52f, 0.14f, 0.72f * Fade), 12.0f * Fade + 2.0f);
 	DrawFullRing(OutDrawElements, LayerId + 1, AllottedGeometry, Center, RingR * 0.88f, 36, FLinearColor(1.0f, 0.95f, 0.78f, 0.92f * Fade), 4.5f * Fade + 1.0f);
 
-	// 2. 斜向锐利斩击十字星芒（主斩击线 + 副十字线）
+	//斜向锐利斩击十字星芒（主斩击线 + 副十字线）
 	const float SlashLen = MaxR * FMath::Lerp(0.45f, 1.02f, FMath::Pow(T, 0.45f));
 	const float Angles[2] = { FMath::DegreesToRadians(-32.0f), FMath::DegreesToRadians(58.0f) };
 	for (int32 i = 0; i < 2; ++i) {
@@ -366,7 +363,7 @@ int32 UExploreHitVFXWidget::NativePaint(
 		FSlateDrawElement::MakeLines(OutDrawElements, LayerId + 3, AllottedGeometry.ToPaintGeometry(), Line, ESlateDrawEffect::None, FLinearColor(1.0f, 0.98f, 0.90f, 0.98f * Fade), true, (i == 0 ? 5.5f : 3.2f) * Fade + 1.0f);
 	}
 
-	// 3. 6 条向外飞溅的击中火花射线
+	//6 条向外飞溅的击中火花射线
 	for (int32 k = 0; k < 6; ++k) {
 		const float Ang = k * (UE_TWO_PI / 6.0f) + 0.35f;
 		const FVector2D Dir(FMath::Cos(Ang), FMath::Sin(Ang));
@@ -478,7 +475,7 @@ int32 UStelleTechniquePartyVFXWidget::NativePaint(
 	const float Fade = (T > 0.62f) ? FMath::Clamp(1.0f - (T - 0.62f) / 0.38f, 0.0f, 1.0f) : FMath::Clamp(T / 0.10f, 0.0f, 1.0f);
 	const FVector2D Size = AllottedGeometry.GetLocalSize();
 
-	// 1. 7 颗带垂直金光拖尾的垂落五角星（复刻原版 00:01 -> 00:05 漫天落星）
+	// 7 颗带垂直金光拖尾的垂落五角星
 	struct FStarSeed { float XFrac; float Delay; float Speed; float Radius; float Spin; };
 	static const FStarSeed Stars[] = {
 		{ 0.18f, 0.00f, 0.95f, 15.0f,  2.2f },
@@ -499,7 +496,7 @@ int32 UStelleTechniquePartyVFXWidget::NativePaint(
 		const float StarFade = Fade * (1.0f - FMath::Pow(LocalT, 2.2f));
 		const float Twinkle = 0.82f + 0.28f * FMath::Sin(Elapsed * 14.0f + S.XFrac * 20.0f);
 
-		// 垂直淡金下落流光拖尾（视频 00:01 / 00:07）
+		// 垂直淡金下落流光拖尾
 		const float TrailLen = FMath::Lerp(120.0f, 40.0f, LocalT);
 		const TArray<FVector2D> Trail = { FVector2D(X, FMath::Max(0.0f, Y - TrailLen)), FVector2D(X, Y - S.Radius * 0.6f) };
 		FSlateDrawElement::MakeLines(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(), Trail, ESlateDrawEffect::None, FLinearColor(1.0f, 0.84f, 0.34f, 0.38f * StarFade), true, 3.0f);
@@ -518,7 +515,7 @@ int32 UStelleTechniquePartyVFXWidget::NativePaint(
 		);
 	}
 
-	// 2. 10 条彩色波浪彩带纸屑（青蓝 / 暖金 / 珊瑚红，复刻视频 00:01 -> 00:08）
+	// 2. 10 条彩色波浪彩带纸屑（青蓝 / 暖金 / 珊瑚红）
 	static const FLinearColor RibbonCols[3] = {
 		FLinearColor(0.24f, 0.86f, 0.95f, 0.92f),
 		FLinearColor(1.00f, 0.82f, 0.28f, 0.92f),

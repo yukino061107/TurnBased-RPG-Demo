@@ -1037,12 +1037,6 @@ FString UBattleDetailOverlayWidget::FormatStatLine(const TCHAR* StatLabel, float
 //格式化单条 Buff 的文本(eg: "攻击力提升 30% | 剩余2回合")
 FString UBattleDetailOverlayWidget::FormatSingleBuffLine(const FBuffInstance& Buff)
 {
-	// TODO 1: 名称兜底：FString NameStr = Buff.BuffName.IsEmpty() ? TEXT("增益效果") : Buff.BuffName.ToString();
-	// TODO 2: 按 Buff.StatType 分支格式化效果说明：
-	//         AttackPercent  -> FString::Printf(TEXT("攻击 %+d%%"), FMath::RoundToInt(Buff.Value * 100.0f))
-	//         DefensePercent -> FString::Printf(TEXT("防御 %+d%%"), FMath::RoundToInt(Buff.Value * 100.0f))
-	//         SpeedFlat      -> FString::Printf(TEXT("速度 %+d"),   FMath::RoundToInt(Buff.Value))
-	// TODO 3: 返回 FString::Printf(TEXT("• %s | %s | 剩余 %d 回合"), *NameStr, *EffectStr, Buff.RemainingTurns);
 
 	FString NameStr = Buff.BuffName.IsEmpty() ? TEXT("增益效果") : Buff.BuffName.ToString();
 	FString EffectStr;

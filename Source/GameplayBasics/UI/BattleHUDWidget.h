@@ -20,9 +20,9 @@ class UTexture2D;
 class UBattleDetailOverlayWidget;
 class UWidget;
 
-/**
- * 右上角三联胶囊工具栏的矢量图标类型（复刻崩铁原版加速 / 自动战斗 / 暂停图标）
- */
+
+//右上角三联胶囊工具栏的矢量图标类型（加速 / 自动战斗 / 暂停图标）
+
 UENUM()
 enum class EBattleToolbarIconKind : uint8
 {
@@ -32,7 +32,7 @@ enum class EBattleToolbarIconKind : uint8
 };
 
 /**
- * 使用 Slate NativePaint 矢量绘制的星铁风格工具栏图标控件：
+ * 使用 Slate NativePaint 矢量绘制的工具栏图标控件：
  * - 未激活时呈柔和银灰色；
  * - 激活时亮白并绘制细线外框 + 底部居中金色四角星（完全抗锯齿、自适应任意分辨率）。
  */
@@ -269,7 +269,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Battle|UI|Config", meta = (ClampMin = "1", ClampMax = "12"))
 	int32 MaxTurnPreviewCount = 6;
 
-	//星铁化战技点 4 态纹理（亮星 / 暗星 / 普攻恢复预览 / 战技消耗预览，在 WBP_BattleHUD 类默认值配置）
+	//战技点 4 态纹理（亮星 / 暗星 / 普攻恢复预览 / 战技消耗预览，在 WBP_BattleHUD 类默认值配置）
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Battle|UI|Style")
 	TObjectPtr<UTexture2D> SPTexture_Full = nullptr;
 
@@ -378,11 +378,11 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> Txt_ActionHint = nullptr;
 
-	//星铁化可选控件：右下角 5 颗战技点星星横向容器
+	//可选控件：右下角 5 颗战技点星星横向容器
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UHorizontalBox> Box_SkillPointStars = nullptr;
 
-	//星铁化可选控件：右下角普攻圆形图标、选中金环、元素图标与底部简短标签
+	//可选控件：右下角普攻圆形图标、选中金环、元素图标与底部简短标签
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> Img_NormalAttackIcon = nullptr;
 
@@ -395,7 +395,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> Text_NormalTag = nullptr;
 
-	//星铁化可选控件：右下角战技圆形图标、选中金环、元素图标与底部简短标签
+	//可选控件：右下角战技圆形图标、选中金环、元素图标与底部简短标签
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> Img_CombatSkillIcon = nullptr;
 
@@ -408,7 +408,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> Text_CombatTag = nullptr;
 
-	//星铁化可选控件：右下角极简大圆形终结技确认图标、元素图标与底部简短标签
+	//可选控件：右下角极简大圆形终结技确认图标、元素图标与底部简短标签
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> Img_UltimateConfirmIcon = nullptr;
 

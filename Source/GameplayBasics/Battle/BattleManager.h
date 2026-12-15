@@ -239,7 +239,7 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Battle|Runtime")
 	bool bIsDoubleSpeed = false;
 
-	//当前是否开启崩铁风格自动战斗（自动托管我方普攻/战技/战技点预留/Buff 续杯/终结技插队）
+	//当前是否开启自动战斗（自动托管我方普攻/战技/战技点预留/Buff 续杯/终结技插队）
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Battle|Runtime")
 	bool bIsAutoBattleEnabled = false;
 

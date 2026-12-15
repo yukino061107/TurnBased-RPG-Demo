@@ -345,7 +345,7 @@ bool AExploreCharacter::SwitchExploreMember(int32 MemberIndex, bool bForceRefres
 		? TargetData->ExploreSkeletalMesh.Get()
 		: (TargetData != nullptr ? TargetData->SkeletalMesh.Get() : nullptr);
 	if (GetMesh() != nullptr && MeshToUse != nullptr) {
-		// 仅在玩家手动切人（!bForceRefresh）时续期该角色贴图，避免开局初始化重复预热（P2-02）
+		// 仅在玩家手动切人（!bForceRefresh）时续期该角色贴图，避免开局初始化重复预热
 		if (!bForceRefresh) {
 			const ERHIFeatureLevel::Type FeatureLevel = GetWorld() ? GetWorld()->GetFeatureLevel() : ERHIFeatureLevel::SM5;
 			TSet<UTexture2D*> VisitedTextures;
@@ -377,7 +377,7 @@ bool AExploreCharacter::PerformExploreAttack()
 		return true;
 	}
 
-	//模式与冷却入口防护（待结算普攻窗口内同样防重入，避免高攻速配置覆盖已命中定时器，P2-01）
+	//模式与冷却入口防护（待结算普攻窗口内同样防重入，避免高攻速配置覆盖已命中定时器）
 	if (!IsExploreInputAllowed() || bIsAttackOnCooldown || bIsDashingTechnique || bIsDivingDown || bIsPlayingBuffTechnique
 		|| bPendingExploreAttackHit || PendingEncounterEnemy.IsValid())
 		return false;
@@ -475,7 +475,7 @@ void AExploreCharacter::ResolveExploreAttackHitFrame()
 			DrawDebugSphere(World, Center, AttackSphereRadius, 16, DebugColor, false, DebugDrawDuration, 0, 2.0f);
 	}
 
-	//接触帧命中：先锁住目标防止追击反抢先手（P1-01），再爆出击中特效 + 怪物受击动作，短暂停顿后切入战斗
+	//接触帧命中：先锁住目标防止追击反抢先手，再爆出击中特效 + 怪物受击动作，短暂停顿后切入战斗
 	if (IsValid(NearestEnemy)) {
 		NearestEnemy->SetPendingPlayerAmbush(true);
 		const FVector ImpactLoc = NearestEnemy->GetActorLocation() + FVector(0.0f, 0.0f, 20.0f);
@@ -790,8 +790,6 @@ void AExploreCharacter::ExecuteBuffTechnique(UGameplayGameInstance* GI, UBattleU
 
 	float PlayDuration = 1.55f;
 
-	// 星「即兴！独奏团」专属舞台演出：先在当前站立帧以世界空间精准扣帽到头顶，再 KeepWorldTransform 绑定 Head 骨骼
-	//（彻底免疫星骨架 10x 缩放与 Y-up 本地轴差异导致的礼帽飞到远处公转问题）
 	if (bIsStelle && GetMesh() != nullptr) {
 		if (StelleTechniqueHatComp != nullptr) {
 			if (StelleTechniqueHatComp->GetStaticMesh() == nullptr) {
@@ -809,7 +807,7 @@ void AExploreCharacter::ExecuteBuffTechnique(UGameplayGameInstance* GI, UBattleU
 				// 控制帽檐实际世界直径约为 47 cm，完整罩住星头顶蓬松头发不穿模
 				const float DesiredWorldScale = FMath::Clamp(47.0f / MaxHoriz, 0.05f, 10.0f);
 
-				// 精确读取头骨世界位置，在世界正上方 24.5cm 处扣帽（帽檐落在眉梢上方、帽冠完整罩住头顶头发）
+				// 精确读取头骨世界位置，在世界正上方 24.5cm 处扣帽
 				const FVector HeadWorldPos = (HeadBone != NAME_None)
 					? GetMesh()->GetSocketLocation(HeadBone)
 					: (GetActorLocation() + FVector(0.0f, 0.0f, 152.0f));
@@ -836,7 +834,7 @@ void AExploreCharacter::ExecuteBuffTechnique(UGameplayGameInstance* GI, UBattleU
 			const float Len = AnimInst->Montage_Play(MontageToPlay, 1.0f, EMontagePlayReturnType::Duration);
 			if (Len > 0.2f) {
 				PlayDuration = Len;
-				// 优先通过蒙太奇结束/打断委托精准解锁移动并收帽，定时器仅作兜底保险（P1-11）
+				// 优先通过蒙太奇结束/打断委托精准解锁移动并收帽，定时器仅作兜底保险
 				FOnMontageEnded EndDelegate;
 				EndDelegate.BindUObject(this, &AExploreCharacter::HandleBuffTechniqueMontageEnded, BuffSeq);
 				AnimInst->Montage_SetEndDelegate(EndDelegate, MontageToPlay);
@@ -844,7 +842,7 @@ void AExploreCharacter::ExecuteBuffTechnique(UGameplayGameInstance* GI, UBattleU
 		}
 	}
 
-	// 星/风堇播放增益秘技动作期间立即刹停并锁定 WSAD 移动，直至蒙太奇自然结束/被打断（定时器兜底防卡死）
+	// 星/风堇播放增益秘技动作期间立即刹停并锁定 WSAD 移动，直至蒙太奇自然结束/被打断
 	bIsPlayingBuffTechnique = true;
 	if (MoveState == EExploreMoveState::Sprint) {
 		SetMoveState(EExploreMoveState::Run);
@@ -1273,7 +1271,7 @@ void AExploreCharacter::FinishAerialDiveAndResolveEnemies()
 			bEncounterStarted = HitEnemies[0]->ReceiveExploreHit(this);
 		}
 
-		// 若进战被拒绝或失败，立即回滚开场伤害缓存（保留星/风堇 Buff）并刷新周围怪物警戒（P1-08 / P1-10）
+		// 若进战被拒绝或失败，立即回滚开场伤害缓存（保留星/风堇 Buff）并刷新周围怪物警戒
 		if (!bEncounterStarted) {
 			if (IsValid(GI)) {
 				GI->ClearPendingOpeningEnemyDamage();
@@ -1284,7 +1282,7 @@ void AExploreCharacter::FinishAerialDiveAndResolveEnemies()
 	}
 	else {
 		UE_LOG(LogTemp, Display, TEXT("[ExploreCharacter] 萨姆砸地范围内未命中敌人，恢复探索常态。"));
-		// 解除隐身落地且未触发战斗时，立刻通知当前警戒球已覆盖到玩家的敌人恢复警戒（P1-08）
+		// 解除隐身落地且未触发战斗时，立刻通知当前警戒球已覆盖到玩家的敌人恢复警戒
 		RefreshNearbyEnemiesAlert();
 	}
 }
@@ -1416,8 +1414,6 @@ void AExploreCharacter::Tick(float DeltaTime)
 
 	// 1. 黄泉秘技突进斩击：平滑前冲 + 路径扫描（小兵秒杀不进战 / 精英拉入战斗并带开场微量伤害）
 	if (bIsDashingTechnique) {
-		// The original movement and hit phase is over. Give the slower clip a visual
-		// recovery tail without taking another movement step or scanning for hits.
 		if (DashElapsed >= DashDuration) {
 			DashElapsed += DeltaTime;
 			UAnimSingleNodeInstance* Presentation = GetAcheronTechniquePresentation(GetMesh());
@@ -1435,7 +1431,7 @@ void AExploreCharacter::Tick(float DeltaTime)
 			return;
 		}
 
-		// 钳制最后一帧步长到剩余突进时长，确保不同帧率下总突进距离完全一致（P1-09）
+		// 钳制最后一帧步长到剩余突进时长，确保不同帧率下总突进距离完全一致
 		const float RemainingDashTime = FMath::Max(0.0f, DashDuration - DashElapsed);
 		const float EffectiveStepTime = FMath::Min(DeltaTime, RemainingDashTime);
 		const FVector PrevScanCenter = GetActorLocation() + GetActorForwardVector() * 75.0f;
@@ -1447,7 +1443,7 @@ void AExploreCharacter::Tick(float DeltaTime)
 		const FVector CurrScanCenter = GetActorLocation() + GetActorForwardVector() * 75.0f;
 
 		// 使用 SweepMultiByObjectType(ECC_Pawn) 沿“上帧 -> 本帧”连续扫掠：
-		// 相比 SweepMultiByChannel，遇到首个 Blocking 胶囊不会截断后续目标，确保成排多个小兵全部命中（P1-02）
+		// 相比 SweepMultiByChannel，遇到首个 Blocking 胶囊不会截断后续目标，确保成排多个小兵全部命中
 		TArray<FHitResult> SweepHits;
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(ExploreDashTechnique), false, this);
 		FCollisionObjectQueryParams ObjParams(ECC_Pawn);

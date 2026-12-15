@@ -11,7 +11,7 @@ class UBattleUnitDataAsset;
 //箱庭秘技点变化时广播（供 ExploreHUDWidget 实时刷新 5 颗菱形点与数字）
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnTechniquePointsChanged, int32, CurrentPoints, int32, MaxPoints);
 
-//箱庭待生效秘技 Buff 列表变化时广播（供 ExploreHUDWidget 在星/风堇头像左侧显示或隐藏发光秘技 Buff 图标）
+//箱庭待生效秘技 Buff 列表变化时广播（供 ExploreHUDWidget 在buff类角色头像左侧显示或隐藏发光秘技 Buff 图标）
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPendingTechniqueBuffsChanged);
 
 /**

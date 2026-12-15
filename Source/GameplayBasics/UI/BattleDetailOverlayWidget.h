@@ -230,7 +230,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> Img_UnitPortrait = nullptr;
 
-	//星铁化三栏战况详情运行时控件
+	//三栏战况详情运行时控件
 	UPROPERTY(Transient)
 	bool bUsingStyledDetailLayout = false;
 

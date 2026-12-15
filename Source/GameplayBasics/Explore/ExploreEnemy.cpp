@@ -83,8 +83,8 @@ void AExploreEnemy::BeginPlay()
 
 	AutoResolveExploreMoveAnimations();
 
-	// 暮光双刀精英怪（Minion_Lane_Melee_Core_Dusk / DA_Unit_Enemy_Elite_Dusk）默认原始体型接近普通小兵：
-	// 精确识别并同步放大模型至 1.55x、加宽胶囊半径并适当拉大主动攻击距离，保持视觉与碰撞一致（P2-02）
+	// 暮光双刀精英怪默认原始体型接近普通小兵：
+	// 精确识别并同步放大模型至 1.55x、加宽胶囊半径并适当拉大主动攻击距离，保持视觉与碰撞一致
 	if (EnemyMesh != nullptr && EnemyMesh->GetSkeletalMeshAsset() != nullptr && IsEliteEnemy()) {
 		const FString MeshName = EnemyMesh->GetSkeletalMeshAsset()->GetName();
 		bool bIsDuskMeleeElite = MeshName.Contains(TEXT("Melee_Core_Dusk"), ESearchCase::IgnoreCase);
@@ -138,7 +138,6 @@ void AExploreEnemy::BeginPlay()
 
 void AExploreEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	// TODO 3: 调用 SetAlertState(EExploreEnemyAlertState::Idle);
 	//解绑警戒球事件
 	if (AlertSphere != nullptr) {
 		AlertSphere->OnComponentBeginOverlap.RemoveDynamic(this, &AExploreEnemy::HandleAlertSphereBeginOverlap);
@@ -165,7 +164,7 @@ void AExploreEnemy::Tick(float DeltaTime)
 		SetAlertState(EExploreEnemyAlertState::Idle);
 		return;
 	}
-	// 玩家普攻已命中该怪、正处于短暂受击停顿待切战窗口：暂停追击位移并禁止怪物反抢先手（P1-01）
+	// 玩家普攻已命中该怪、正处于短暂受击停顿待切战窗口：暂停追击位移并禁止怪物反抢先手
 	if (bPendingPlayerAmbush) {
 		return;
 	}
@@ -279,7 +278,7 @@ bool AExploreEnemy::TriggerEncounterInternal(AExploreCharacter* PlayerCharacter,
 	if (!CanTriggerEncounter())
 		return false;
 
-	// 若已被玩家普攻先手命中正在等切入战斗，拒绝怪物追击反抢先手（P1-01）
+	// 若已被玩家普攻先手命中正在等切入战斗，拒绝怪物追击反抢先手
 	if (!bIsPlayerAmbush && bPendingPlayerAmbush)
 		return false;
 
@@ -312,7 +311,7 @@ bool AExploreEnemy::TriggerEncounterInternal(AExploreCharacter* PlayerCharacter,
 	if(bIsPlayerAmbush)
 		BP_OnExploreHit(PlayerCharacter);
 
-	// 若当前关卡未绑定任何遇敌接收者（例如纯探索测试场景），回滚开场秘技伤害与待战阵容，避免污染后续正常战斗（P1-03）
+	// 若当前关卡未绑定任何遇敌接收者（例如纯探索测试场景），回滚开场秘技伤害与待战阵容，避免污染后续正常战斗
 	if (!OnEncounterTriggered.IsBound()) {
 		if (IsValid(GI)) {
 			GI->ClearPendingOpeningEnemyDamage();

@@ -60,16 +60,16 @@ void UExploreAnimInstance::SyncFromExploreCharacter(AExploreCharacter* ExploreCh
 		return;
 	}
 
-	// 1. 水平移动速率（只取 X/Y 平面大小，避免起跳或上下坡 Z 轴速度干扰 BlendSpace）
+	//水平移动速率（只取 X/Y 平面大小，避免起跳或上下坡 Z 轴速度干扰 BlendSpace）
 	Speed = ExploreChar->GetVelocity().Size2D();
 
-	// 2. 直接镜像角色本体的三档移动状态（Walk / Run / Sprint），动画层不独立维护副本
+	//直接镜像角色本体的三档移动状态（Walk / Run / Sprint），动画层不独立维护副本
 	MoveState = ExploreChar->MoveState;
 
-	// 3. 通过移动组件实时加速度判断玩家当前是否按住了移动键（切入战斗/UIOnly 停步时该值会立即归零）
+	//通过移动组件实时加速度判断玩家当前是否按住了移动键（切入战斗/UIOnly 停步时该值会立即归零）
 	const UCharacterMovementComponent* MoveComp = ExploreChar->GetCharacterMovement();
 	bHasAcceleration = IsValid(MoveComp) && !MoveComp->GetCurrentAcceleration().IsNearlyZero();
 
-	// 4. 只有同时满足“有输入加速度”且“确实在向前移动（>3 cm/s）”才算有效移动，避免顶墙死锁起跑
+	//只有同时满足“有输入加速度”且“确实在向前移动（>3 cm/s）”才算有效移动，避免顶墙死锁起跑
 	bShouldMove = bHasAcceleration && (Speed > 3.0f);
 }

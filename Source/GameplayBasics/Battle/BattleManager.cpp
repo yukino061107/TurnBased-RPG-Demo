@@ -889,18 +889,12 @@ bool ABattleManager::IsSingleTargetStillValidForSkill(const ABattleUnit* Caster,
 namespace
 {
 	/**
-	 * 计算单个我方存活角色的“基础受击嘲讽权重”（参考《崩坏：星穹铁道》命途受击概率机制）。
-	 *
-	 * 【通俗定位】
-	 * - 决定怪物单攻时“有多想打这个人”。权重越高，被怪物挑中的概率越大。
-	 * - 后续如果扩展“嘲讽 Buff（如存护战技 +500% 嘲讽）”或“隐身减仇恨”，
-	 *   只需要在这里把基础权重乘以 Buff 修正倍率即可，上层抽签算法无需改动。
-	 *
+	 * 计算单个我方存活角色的“基础受击嘲讽权重”
 	 * 【当前 4 人满编概率举例（总权重 = 125 + 100 + 100 + 75 = 400）】
-	 * - 流萤/萨姆（SingleDPS，毁灭前排）：125 -> 125/400 = 31.25%（更容易帮队友扛伤）
-	 * - 星      （Buffer，同谐中排）   ：100 -> 100/400 = 25.00%
-	 * - 黄泉    （AOEDPS，虚无输出）   ：100 -> 100/400 = 25.00%
-	 * - 风堇    （Healer，治疗后排）   ： 75 ->  75/400 = 18.75%（保护奶妈，减少开局暴毙）
+	 * - 流萤/萨姆: 125 -> 125/400 = 31.25%
+	 * - 星: 100 -> 100/400 = 25.00%
+	 * - 黄泉: 100 -> 100/400 = 25.00%
+	 * - 风堇: 75 ->  75/400 = 18.75%
 	 */
 	float ResolveAllyTauntWeight(const ABattleUnit* CandidateUnit)
 	{
@@ -911,7 +905,7 @@ namespace
 			return DefaultTauntWeight;
 		}
 
-		// 通过 DataAsset 资产名区分角色定位（零头文件改动，兼容 UE Live Coding 热编）
+		// 通过 DataAsset 资产名区分角色定位
 		// 若项目后续扩展到数十名角色，可直接将 BaseTauntWeight 作为可配字段放进 UBattleUnitDataAsset。
 		const FString AssetName = CandidateUnit->UnitData->GetName();
 		if (AssetName.Contains(TEXT("SingleDPS")))
@@ -931,23 +925,22 @@ namespace
 	}
 
 	/**
-	 * 轮盘赌加权随机目标选择（Roulette Wheel Selection）。
+	 * 轮盘赌加权随机目标选择
 	 *
-	 * 【算法原理】
-	 * - 将每名存活队友的嘲讽权重首尾相连，映射为 [0, TotalWeight] 区间上的连续线段：
+	 * ①算法原理
+	 * 
+	 * 将每名存活队友的嘲讽权重首尾相连，映射为 [0, TotalWeight] 区间上的连续线段：
 	 *     [0, 125) 萨姆 | [125, 225) 星 | [225, 325) 黄泉 | [325, 400] 风堇
-	 * - 生成一个 [0, TotalWeight] 范围内的均匀随机数 RandomRoll，遍历累加权重，
+	 * 生成一个 [0, TotalWeight] 范围内的均匀随机数 RandomRoll，遍历累加权重，
 	 *   第一个满足 RandomRoll <= AccumulatedWeight 的角色即为本次受击目标。
 	 *
-	 * 【动态重算场景举例】
-	 * - 若萨姆中途阵亡，AliveAllies 中自动剔除萨姆，总权重动态变为 100 + 100 + 75 = 275，
-	 *   星/黄泉/风堇的受击概率自动重新归一化为 36.4% / 36.4% / 27.3%，无需任何硬编码分支。
-	 *
-	 * 【性能与工程细节】
-	 * - 时间复杂度 O(N)（N 为存活人数，通常 <= 4）。
-	 * - 使用 TInlineAllocator<8> 在栈上缓存权重，避免每次怪物出招产生堆内存分配（Zero Heap Alloc）。
-	 * - 循环末尾增加兜底返回，防止浮点数累加舍入误差导致极小概率未命中任何区间。
+	 * 
+	 * ②eg:
+	 * 
+	 * 若萨姆中途阵亡，AliveAllies 中自动剔除萨姆，总权重动态变为 100 + 100 + 75 = 275，
+	 * 星/黄泉/风堇的受击概率自动重新归一化为 36.4% / 36.4% / 27.3%，无需任何硬编码分支。
 	 */
+
 	ABattleUnit* SelectEnemyTargetByTauntWeight(
 		const TArray<ABattleUnit*>& AliveAllies,
 		float& OutChosenWeight,
@@ -1006,16 +999,8 @@ namespace
 	}
 }
 
-/**
- * 执行当前敌方单位的自动回合决策。
- *
- * 【为什么回合制敌方 AI 写在 ABattleManager C++ 中，而不是 UE Behavior Tree？】
- * - 行为树（Behavior Tree）+ AIController 擅长处理“持续每帧感知、巡逻寻路、实时追击”的即时制 AI（如箱庭大世界追击）；
- * - 回合制战斗中的敌方 AI 是纯粹的“离散事件驱动”：只有当行动值（AV）归零轮到该怪物出手时，才需要做一次
- *   “选技能 -> 按嘲讽权重选目标 -> 执行结算”的瞬时决策。
- * - 将决策收拢在已关闭 Tick（bCanEverTick = false）的 ABattleManager 中，既避免了每个战斗怪物常驻 AIController
- *   的额外开销，又能直接访问完整的战场上下文（存活队列、回合计数、Buff/嘲讽状态），后续也易于扩展为策略模式。
- */
+
+//执行当前敌方单位的自动回合决策
 void ABattleManager::ExecuteCurrentEnemyTurn()
 {
 	if (IsBattleEnded() || bIsExecutingUltimate || CurrentPhase != EBattlePhase::ExecutingAction || !IsValid(CurrentActiveUnit) ||
@@ -1843,7 +1828,7 @@ void ABattleManager::BeginActionAnimationWait(ABattleUnit* Caster, USkillDataAss
 		FallbackTimeout = FMath::Clamp(PlayedDuration + ActionAnimationFallbackBuffer, 0.15f, SafeMaxTimeout);
 	}
 
-	// 若当前存在待命中结算的伤害技能：严格区分为 3 种互斥策略，彻底消除兜底定时器与精确 Notify 的竞争（P1-04）
+	// 若当前存在待命中结算的伤害技能：严格区分为 3 种互斥策略，彻底消除兜底定时器与精确 Notify 的竞争
 	// 1) Skill->HitImpactDelay > 0：固定延迟模式（HandleUnitSkillHitImpact 会忽略 Notify）
 	// 2) 蒙太奇或其底层 AnimSequence 含 AnimNotify_BattleSkillHit：精确帧 Notify 模式（不启竞争定时，仅由动作结束兜底）
 	// 3) 无 Notify 且未配固定延迟：按 FallbackImpactRatio 比例定时兜底
@@ -1870,7 +1855,7 @@ void ABattleManager::BeginActionAnimationWait(ABattleUnit* Caster, USkillDataAss
 			if (Skill->HitImpactDelay <= 0.0f && Skill->SkillMontage != nullptr) {
 				bMontageHasSkillHitNotify = HasSkillHitNotifyInRange(Skill->SkillMontage, 0.0f, Skill->SkillMontage->GetPlayLength());
 				if (!bMontageHasSkillHitNotify) {
-					// 扫描底层 AnimSequence 时严格校验 Notify 是否落在裁剪片段 [AnimStartTime, AnimEndTime] 内（P1-02）
+					// 扫描底层 AnimSequence 时严格校验 Notify 是否落在裁剪片段 [AnimStartTime, AnimEndTime] 内
 					for (const FSlotAnimationTrack& SlotTrack : Skill->SkillMontage->SlotAnimTracks) {
 						for (const FAnimSegment& Segment : SlotTrack.AnimTrack.AnimSegments) {
 							if (HasSkillHitNotifyInRange(Segment.GetAnimReference(), Segment.AnimStartTime, Segment.AnimEndTime)) {
@@ -2218,10 +2203,7 @@ void ABattleManager::UpdateBattleTargetReticles()
 	}
 }
 
-// =================================================================================================
-// 战斗辅助系统：二倍速（1x / 2x） + 崩铁风格自动战斗 AI（战技点预留 / Buff 续杯 / 满能开大）
-// =================================================================================================
-
+// 战斗辅助系统：二倍速（1x / 2x） + 自动战斗 AI（战技点预留 / Buff 续杯 / 满能开大）
 void ABattleManager::SetBattleSpeedDouble(bool bEnable)
 {
 	const bool bChanged = (bIsDoubleSpeed != bEnable);
@@ -2354,7 +2336,7 @@ void ABattleManager::TryScheduleAutoBattleAction()
 	};
 
 	// 1. 若当前已在 WaitUltimateConfirm（例如手动按开黄泉大招后点 V 开启自动战斗），
-	//    先补齐当前确认定时器，再顺手将其他满能队友入队，杜绝提前返回导致永久停在确认界面（P0-01）
+	//    先补齐当前确认定时器，再顺手将其他满能队友入队，杜绝提前返回导致永久停在确认界面
 	if (IsWaitingUltimateConfirm())
 	{
 		EnsureAutoUltimateConfirmTimer(0.35f, 0.60f);
@@ -2462,23 +2444,8 @@ void ABattleManager::ExecuteAutoUltimateConfirm()
 	ConfirmCurrentUltimate();
 }
 
-/**
- * 崩铁风格我方自动战斗核心决策（战技点经济 + 动态预留 + Buff 续杯 + 奶妈应急）。
- *
- * 【规则分层（与《崩坏：星穹铁道》实战手感对齐）】
- * 1. 奶妈（风堇 / Heal 类战技）：
- *    - 只要任意存活队友血量 < 65% 且 SP >= 1 -> 立刻战技群奶救人（保命最高优先级，不受预留限制）；
- *    - 全队血线健康（>= 65%）-> 稳健打普攻产点（+1 SP），避免满血空转浪费点数。
- * 2. 增益辅助（星 / Buff 类战技）：
- *    - 实时检测全队目标身上是否缺失该 Buff 或剩余回合数 <= 1（即将断档）：
- *      * 缺 Buff / 即将断档且 SP >= 1 -> 立刻放战技续 Buff，保证增益不断档；
- *      * 全队 Buff 仍充裕（剩余 >= 2 回合）-> 打普攻产点（+1 SP）。
- * 3. 核心输出（萨姆 / 黄泉 / Damage 类战技）：
- *    - 动态计算“团队应急预留点数 ReservedSP”（0 或 1）：
- *      * 若队伍里有存活奶妈且有人血量 < 75%，或者有存活辅助且其 Buff 缺失/剩余 <= 1 回合 -> 预留 1 点 SP；
- *      * 否则无需预留（ReservedSP = 0）。
- *    - 仅当 CurrentSkillPoints >= SkillCost + ReservedSP 时放战技打爆发；点数吃紧时打普攻为奶妈/辅助蓄点。
- */
+
+ //我方自动战斗核心决策（战技点经济 + 动态预留 + Buff 续杯 + 奶妈应急）
 bool ABattleManager::DecideAutoBattleUseCombatSkill(ABattleUnit* Caster, FString& OutReason) const
 {
 	OutReason = TEXT("默认普攻");
@@ -2503,7 +2470,7 @@ bool ABattleManager::DecideAutoBattleUseCombatSkill(ABattleUnit* Caster, FString
 	const int32 SkillCost = FMath::Max(0, -CombatSkill->SkillPointDelta);
 	const TArray<ABattleUnit*> AliveAllies = GetAliveUnitsByTeam(EBattleTeam::Ally);
 
-	// 分支 1：治疗型角色（风堇）—— 无论是否消耗 SP，均先按团队最低血量决定救人还是产点（避免满血空转）
+	//治疗型角色,无论是否消耗 SP，均先按团队最低血量决定救人还是产点（避免满血空转）
 	if (CombatSkill->EffectType == ESkillEffectType::Heal)
 	{
 		float LowestRatio = 1.0f;
@@ -2526,7 +2493,7 @@ bool ABattleManager::DecideAutoBattleUseCombatSkill(ABattleUnit* Caster, FString
 		return false;
 	}
 
-	// 统一辅助增益技能判定（主动决策分支与输出 SP 预留分支复用同一规则，P2-02）
+	// 统一辅助增益技能判定
 	auto IsSupportBuffSkill = [](const USkillDataAsset* Skill) -> bool
 	{
 		if (Skill == nullptr)
@@ -2539,7 +2506,7 @@ bool ABattleManager::DecideAutoBattleUseCombatSkill(ABattleUnit* Caster, FString
 			|| Skill->TargetType == ESkillTargetType::Self);
 	};
 
-	// 分支 2：增益型辅助（星）—— 严格检查 Buff 是否缺失或剩余 <= 1 回合（及时续杯，不重复浪费）
+	//增益型辅助 严格检查 Buff 是否缺失或剩余 <= 1 回合
 	if (IsSupportBuffSkill(CombatSkill))
 	{
 		ABattleUnit* IntendedTarget = (CombatSkill->TargetType == ESkillTargetType::SingleAlly)
@@ -2562,7 +2529,7 @@ bool ABattleManager::DecideAutoBattleUseCombatSkill(ABattleUnit* Caster, FString
 		return true;
 	}
 
-	// 分支 3：输出型角色（流萤/萨姆、黄泉等）—— 按奶妈/辅助实际技能费用动态预留战技点
+	//输出型角色 按奶妈/辅助实际技能费用动态预留战技点
 	int32 ReservedSP = 0;
 	bool bNeedHealReserve = false;
 	bool bNeedBuffReserve = false;
@@ -2644,7 +2611,7 @@ bool ABattleManager::DoesBuffSkillNeedRefresh(ABattleUnit* Caster, const USkillD
 	}
 
 	// 只要有任意合法受众缺少该 Buff，或者剩余回合 <= 1（即将失效），即视为需要立刻续杯
-	// 身份匹配规则与 ABattleUnit::AddOrRefreshBuff 完全一致（同时比对 StatType 与 BuffName.EqualTo，P2-02）
+	// 身份匹配规则与 ABattleUnit::AddOrRefreshBuff 完全一致
 	for (ABattleUnit* Unit : Recipients)
 	{
 		if (!IsValid(Unit) || !Unit->bIsAlive)

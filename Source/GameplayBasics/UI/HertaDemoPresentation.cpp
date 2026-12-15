@@ -195,14 +195,14 @@ void UHertaDemoOpeningWidget::HandleMediaSeekCompleted()
 
     if(VideoState==EOpeningVideoState::WaitingLoopSeek || VideoState==EOpeningVideoState::LoopSeekTimedOut)
     {
-        // 若循环 Seek(0) 期间收到了玩家的点击意图，回跳完成瞬间立即无缝转入陨石切场 Seek（零竞态）
+        // 若循环 Seek(0) 期间收到了玩家的点击意图，回跳完成瞬间立即无缝转入陨石切场 Seek
         if(bQueuedStartAfterLoopSeek)
         {
             bQueuedStartAfterLoopSeek=false;
             BeginStartWipeSeek();
             return;
         }
-        // LoopSeekTimedOut 仅在确认回到片头后再恢复循环，隔离迟到的异常事件（P1-01）
+        // LoopSeekTimedOut 仅在确认回到片头后再恢复循环，隔离迟到的异常事件
         if(VideoState==EOpeningVideoState::LoopSeekTimedOut && CurrentSec>=0.75)
         {
             return;
@@ -213,7 +213,7 @@ void UHertaDemoOpeningWidget::HandleMediaSeekCompleted()
     }
     else if(VideoState==EOpeningVideoState::WaitingWipeSeek)
     {
-        // 统一使用 StartWipeLandedThreshold 校验播放位置，过滤迟到的旧 Seek(0) 回调（P2-01）
+        // 统一使用 StartWipeLandedThreshold 校验播放位置，过滤迟到的旧 Seek(0) 回调
         if(CurrentSec<StartWipeLandedThreshold)
         {
             return;
@@ -273,7 +273,7 @@ void UHertaDemoOpeningWidget::AdvanceApprovedPrelude()
     case EOpeningVideoState::TitleLooping:
         if(DurationSec>2.5 && CurrentSec>=TitleLoopOut)
         {
-            // 若解码器短暂拒绝 Seek，按 0.45s 节流重试，避免每帧刷屏请求（P1-01）
+            // 若解码器短暂拒绝 Seek，按 0.45s 节流重试，避免每帧刷屏请求
             if((Now-LastLoopSeekAttemptTime)>=0.45)
             {
                 LastLoopSeekAttemptTime=Now;
@@ -296,7 +296,7 @@ void UHertaDemoOpeningWidget::AdvanceApprovedPrelude()
         {
             HandleMediaSeekCompleted();
         }
-        // 情况 B：超时（>1.2s）且仍未回零 -> 进入独立隔离态 LoopSeekTimedOut，禁止叠加新的 Seek（P1-01）
+        // 情况 B：超时（>1.2s）且仍未回零 -> 进入独立隔离态 LoopSeekTimedOut，禁止叠加新的 Seek
         else if((Now-StateEnteredWallTime)>1.20)
         {
             if(bQueuedStartAfterLoopSeek)
@@ -337,7 +337,7 @@ void UHertaDemoOpeningWidget::AdvanceApprovedPrelude()
         break;
 
     case EOpeningVideoState::PlayingWipe:
-        // 以真实视频播放位置（>= 4.25s 陨石覆盖全屏）为主条件，配合 2.6s 墙钟超时兜底触发淡出（P1-03）
+        // 以真实视频播放位置（>= 4.25s 陨石覆盖全屏）为主条件，配合 2.6s 墙钟超时兜底触发淡出
         if(CurrentSec>=StartWipeFadeMediaTime || CurrentSec>=DurationSec-0.12 || (Now-StateEnteredWallTime)>2.60)
         {
             VideoState=EOpeningVideoState::WipeReadyToFade;
@@ -382,12 +382,12 @@ void UHertaDemoOpeningWidget::RequestStart()
     if(!Player || !Player->IsReady() || Player->GetDuration().GetTotalSeconds()<=4.0
        || VideoState==EOpeningVideoState::LoopSeekTimedOut)
     {
-        // 媒体不可用或处于 LoopSeekTimedOut 隔离态时，绝不叠加新 Seek，直接优雅淡出进入实机（P1-01）
+        // 媒体不可用或处于 LoopSeekTimedOut 隔离态时，绝不叠加新 Seek，直接优雅淡出进入实机
         VideoState=EOpeningVideoState::WipeReadyToFade;
     }
     else if(VideoState==EOpeningVideoState::WaitingLoopSeek)
     {
-        // 循环回跳尚未结束：先登记开始意图，待 OnSeekCompleted 到达后立即无缝发起陨石切场 Seek（P1-02）
+        // 循环回跳尚未结束：先登记开始意图，待 OnSeekCompleted 到达后立即无缝发起陨石切场 Seek
         bQueuedStartAfterLoopSeek=true;
     }
     else
@@ -500,7 +500,7 @@ void UHertaDemoPresentationSubsystem::CompleteOpeningFade()
     Opening=nullptr;
     UGameplayStatics::SetGamePaused(GetWorld(),bWasPaused);
     Controller->SetControlMode(EGameplayControlMode::Explore);
-    // 进入实机瞬间补充一次短时预热（避免玩家在开场标题停留超过 25s 后首次切人贴图过期，P2-03）
+    // 进入实机瞬间补充一次短时预热（避免玩家在开场标题停留超过 25s 后首次切人贴图过期）
     if(AExploreCharacter* ExploreChar=Cast<AExploreCharacter>(Controller->GetPawn()))
     {
         ExploreChar->PrestreamExplorePartyTextures(25.0f);

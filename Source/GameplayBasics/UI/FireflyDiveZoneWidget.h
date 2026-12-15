@@ -7,14 +7,8 @@
 class UImage;
 class UTexture2D;
 
-/**
- * 流萤「Δ指令 - 焦土陨击」地面范围法阵控件（挂载在 World 空间 WidgetComponent 上贴地投影）。
- * 1:1 复刻原版动态视觉：
- *  - 柔和暗红焦土领域底晕（无硬边）
- *  - 中央对称蝶翼徽记随倒计时从暗红升温至耀眼金黄
- *  - 外圈发光倒计时光弧从正上方 12 点钟方向向左右对称展开，直至正下方 6 点钟合拢闭环
- *  - 外围环绕流动的炽焰气流弧带 + 下落瞬间的金焰冲击波扩散
- */
+
+ //流萤「Δ指令 - 焦土陨击」地面范围法阵控件（挂载在 World 空间 WidgetComponent 上贴地投影）。
 UCLASS(BlueprintType, Blueprintable)
 class GAMEPLAYBASICS_API UFireflyDiveZoneWidget : public UUserWidget
 {
@@ -61,10 +55,10 @@ protected:
 	float ImpactBurstAlpha = -1.0f;
 };
 
-/**
- * 流萤「Δ指令 - 焦土陨击」下落瞬间天降金焰光柱控件（挂载在竖直面向相机的 World 空间 WidgetComponent 上）。
- * 复刻原版 00:06 -> 00:07 耀眼金黄火焰光柱从天砸下并迅速爆散的视觉冲击。
- */
+
+ //流萤「Δ指令 - 焦土陨击」下落瞬间天降金焰光柱控件（挂载在竖直面向相机的 World 空间 WidgetComponent 上）。
+
+
 UCLASS(BlueprintType, Blueprintable)
 class GAMEPLAYBASICS_API UFireflyDiveBeamWidget : public UUserWidget
 {
@@ -114,10 +108,8 @@ protected:
 	float Duration = 0.28f;
 };
 
-/**
- * 星「即兴！独奏团」秘技舞台派对特效控件（Screen 空间临时挂在星头顶与身体周围，1.65 秒飘落消散）。
- * 复刻原版视频中的金色垂落五角星 + 光束拖尾 + 彩色螺旋彩带纸屑 + “击破特攻提高” 提示条。
- */
+
+//星「即兴！独奏团」秘技舞台派对特效控件（Screen 空间临时挂在星头顶与身体周围，1.65 秒飘落消散）。
 UCLASS(BlueprintType, Blueprintable)
 class GAMEPLAYBASICS_API UStelleTechniquePartyVFXWidget : public UUserWidget
 {

@@ -38,9 +38,8 @@ namespace
 	}
 }
 
-// ============================================================================
-// 1. UBattleUnitOverheadWidget（敌方头顶血条 + 扣血残影）
-// ============================================================================
+
+//UBattleUnitOverheadWidget（敌方头顶血条 + 扣血残影）
 void UBattleUnitOverheadWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
@@ -154,9 +153,9 @@ void UBattleUnitOverheadWidget::NativeTick(const FGeometry& MyGeometry, float In
 	}
 }
 
-// ============================================================================
-// 2. UBattleTargetReticleWidget（胸口旋转红橙锁定准星）
-// ============================================================================
+
+// UBattleTargetReticleWidget（胸口旋转红橙锁定准星）
+
 void UBattleTargetReticleWidget::SetReticleMode(int32 InMode, bool bIsAllyTarget)
 {
 	ReticleMode = FMath::Clamp(InMode, 0, 2);
@@ -200,7 +199,7 @@ int32 UBattleTargetReticleWidget::NativePaint(
 	FLinearColor MainRing;
 	FLinearColor CoreWhite;
 	if (bAllyTheme) {
-		// 友方增益/治疗技能专属清澈青蓝色准星（复刻原版图 2）
+		// 友方增益/治疗技能专属清澈青蓝色准星
 		OuterGlow = bPrimary
 			? FLinearColor(0.14f, 0.85f, 1.0f, 0.48f)
 			: FLinearColor(0.18f, 0.80f, 1.0f, 0.36f);
@@ -221,7 +220,7 @@ int32 UBattleTargetReticleWidget::NativePaint(
 			: FLinearColor(1.0f, 0.86f, 0.72f, 0.72f);
 	}
 
-	// 4 段旋转外弧（形成崩铁风格科技感断环瞄准圈）
+	// 4 段旋转外弧
 	for (int32 k = 0; k < 4; ++k) {
 		const float A0 = Rot + k * UE_HALF_PI + 0.16f;
 		const float A1 = Rot + (k + 1) * UE_HALF_PI - 0.16f;
@@ -232,7 +231,7 @@ int32 UBattleTargetReticleWidget::NativePaint(
 	// 内细圆环
 	DrawReticleArc(OutDrawElements, LayerId + 1, AllottedGeometry, Center, InnerR, 0.0f, UE_TWO_PI, 32, CoreWhite * 0.82f, bPrimary ? 2.0f : 1.5f);
 
-	// 4 个向心瞄准刻度指针（主目标更锐利醒目）
+	// 4 个向心瞄准刻度指针
 	const float TickIn = InnerR * 0.65f;
 	const float TickOut = OuterR * 1.18f;
 	for (int32 k = 0; k < 4; ++k) {
@@ -250,9 +249,9 @@ int32 UBattleTargetReticleWidget::NativePaint(
 	return LayerId + 4;
 }
 
-// ============================================================================
-// 3. UBattleFloatingTextWidget（3D 弹跳伤害 / 暴击 / 治疗飘字）
-// ============================================================================
+
+//UBattleFloatingTextWidget（3D 弹跳伤害 / 暴击 / 治疗飘字）
+
 void UBattleFloatingTextWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
@@ -312,7 +311,7 @@ void UBattleFloatingTextWidget::NativeTick(const FGeometry& MyGeometry, float In
 	const float T = FMath::Clamp(Elapsed / FMath::Max(0.1f, Lifetime), 0.0f, 1.0f);
 
 	if (IsValid(Text_Value)) {
-		// 0~0.16 快速弹大，0.16~0.34 回弹定型，之后平滑上飘并淡出
+		// 0-0.16 快速弹大，0.16-0.34 回弹定型，之后平滑上飘并淡出
 		float Scale = BaseFontScale;
 		if (T < 0.16f) {
 			Scale = BaseFontScale * FMath::Lerp(0.55f, 1.38f, T / 0.16f);
@@ -331,9 +330,9 @@ void UBattleFloatingTextWidget::NativeTick(const FGeometry& MyGeometry, float In
 	}
 }
 
-// ============================================================================
+
 // UBattleDeathDissolveWidget — 阵亡倒地灵光粒子消散特效
-// ============================================================================
+
 
 TSharedRef<SWidget> UBattleDeathDissolveWidget::RebuildWidget()
 {
@@ -376,7 +375,7 @@ int32 UBattleDeathDissolveWidget::NativePaint(
 	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush(TEXT("GenericWhiteBox"));
 	const float GlobalT = FMath::Clamp(Elapsed / FMath::Max(0.1f, Duration), 0.0f, 1.0f);
 
-	// 1. 底部扩散光环（前 0.35s 闪亮扩散消散）
+	//底部扩散光环（前 0.35s 闪亮扩散消散）
 	if (GlobalT < 0.55f) {
 		const float RingT = GlobalT / 0.55f;
 		const float RingAlpha = FMath::Sin(RingT * PI) * 0.65f;
@@ -395,7 +394,7 @@ int32 UBattleDeathDissolveWidget::NativePaint(
 			Pts, ESlateDrawEffect::None, FLinearColor(0.55f, 0.92f, 1.0f, RingAlpha), true, 2.2f);
 	}
 
-	// 2. 向上飘散的菱形光屑粒子
+	//向上飘散的菱形光屑粒子
 	for (const FMote& M : Motes) {
 		const float LocalT = FMath::Clamp((Elapsed - M.Delay) / FMath::Max(0.15f, Duration - M.Delay), 0.0f, 1.0f);
 		if (LocalT <= 0.0f || LocalT >= 1.0f)

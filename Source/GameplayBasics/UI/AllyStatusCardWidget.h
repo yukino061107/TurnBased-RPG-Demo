@@ -41,7 +41,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Battle|UI")
 	void SetCardTurnState(bool bInIsActiveTurn, bool bInIsUltimateQueued, bool bInIsBattleEnded = false);
 
-	//设置本卡片对应的键盘快捷键序号（1~4，用于终结技右上角小圆标）
+	//设置本卡片对应的键盘快捷键序号（1-4，用于终结技右上角小圆标）
 	UFUNCTION(BlueprintCallable, Category = "Battle|UI")
 	void SetShortcutNumber(int32 InNumber);
 
@@ -143,19 +143,19 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UBorder> Border_TurnHighlight = nullptr;
 
-	//星铁化可选控件：终结技底层暗色圆盘（配合上方 BottomToTop 的 Progress_Energy 实现液面灌满）
+	//美化控件：终结技底层暗色圆盘（配合上方 BottomToTop 的 Progress_Energy 实现液面灌满）
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> Img_UltimateDim = nullptr;
 
-	//星铁化可选控件：终结技满能就绪时的外圈金光提示
+	//美化控件：终结技满能就绪时的外圈金光提示
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> Img_UltimateReadyGlow = nullptr;
 
-	//星铁化可选控件：终结技右上角 1~4 快捷键编号文本
+	//美化控件：终结技右上角 1-4 快捷键编号文本
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> Text_ShortcutKey = nullptr;
 
-	//星铁化可选控件：血条下方 Buff 图标横向容器
+	//美化控件：血条下方 Buff 图标横向容器
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UHorizontalBox> Box_BuffIcons = nullptr;
 };

@@ -79,7 +79,7 @@ void UTurnOrderItemWidget::BuildTurnOrderLayout()
 	Border_Highlight->SetBrushColor(FLinearColor::Transparent);
 	Place(Border_Highlight, {0.f, 0.f}, {196.f, 86.f});
 
-	// 角色头像底部贴齐底框下沿(y≈81)，因原图顶部有 ~22% 透明留白，放大至 122x122 并上移至 y=-38，使头顶自然破出上边框
+	// 角色头像底部贴齐底框下沿(y≈81)，因原图顶部有 22% 透明留白，放大至 122x122 并上移至 y=-38，使头顶自然破出上边框
 	Img_Portrait = WidgetTree->ConstructWidget<UImage>();
 	Place(Img_Portrait, {28.f, -38.f}, {122.f, 122.f});
 

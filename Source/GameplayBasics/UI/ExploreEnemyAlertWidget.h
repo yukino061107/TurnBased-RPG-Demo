@@ -18,7 +18,7 @@ class GAMEPLAYBASICS_API UExploreEnemyAlertWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// 圆形进度条图片（推荐绑定带 RadialProgress 材质的 UImage，通过 AlertPercentParamName 控制 0~1 进度）
+	// 圆形进度条图片（推荐绑定带 RadialProgress 材质的 UImage，通过 AlertPercentParamName 控制 0-1 进度）
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> Img_AlertRing = nullptr;
 

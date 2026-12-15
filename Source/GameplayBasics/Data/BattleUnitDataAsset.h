@@ -148,22 +148,18 @@ public:
 	TObjectPtr<UAnimMontage> DeathMontage = nullptr;
 
 	//战技准备姿势蒙太奇（可选）：玩家首次按 E 选中战技时播放并在末端保持姿势（需关闭蒙太奇的 Auto Blend Out）
-	//例如：萨姆配置 AM_Sam_Prepare（A_Sam_NormalToSkill），星配置 AM_Stelle_Battle_NormalToSkill
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Visual|Animation")
 	TObjectPtr<UAnimMontage> CombatSkillPrepareMontage = nullptr;
 
 	//战技待机循环呼吸动画（可选）：当 CombatSkillPrepareMontage 播完进入 Ready 态后自动无缝循环播放，直到确认释放或按 Q 取消
-	//例如：星配置 A_Stelle_Battle_SkillIdle（左侧垂持礼帽循环呼吸）
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Visual|Animation")
 	TObjectPtr<UAnimSequence> CombatSkillIdleAnim = nullptr;
 
 	//取消战技复位过渡蒙太奇（可选）：从战技态按 Q 退回普攻态时播放，播完自动混出回普攻待机
-	//例如：星配置 AM_Stelle_Battle_SkillToNormal（举帽重新戴回头顶）
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Visual|Animation")
 	TObjectPtr<UAnimMontage> CombatSkillCancelMontage = nullptr;
 
 	//战况详情面板（敌我双方正面特写）专用展示待机动画（可选，完全独立于战斗内普攻待机与战技姿势，绝不混用）
-	//例如：星配置 A_Stelle_Detail_Idle（端正面向镜头、双手自然垂落、礼帽正戴头顶）
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Visual|Animation")
 	TObjectPtr<UAnimSequence> DetailInspectIdleAnim = nullptr;
 };
